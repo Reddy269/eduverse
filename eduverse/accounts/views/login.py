@@ -4,8 +4,8 @@ from accounts.interactors.application_specific import LoginUserInteractor
 from accounts.adapters.hash import PasswordHasher
 from accounts.adapters.store import StoreValidation, UserStorage
 from accounts.interactors.dtos import RequestLoginUserDTO , UserType
-from accounts.interactors.core import GetUserIdInteractor , GetPasswordInteractor
-from accounts.adapters.store import storage_validation
+from accounts.interactors.core import  GetPasswordInteractor
+
 
 from accounts.interactors.exceptions import InvalidInputError
 
@@ -20,6 +20,7 @@ def loginpage(request):
         try:
             login_request = RequestLoginUserDTO(identifier = identifier, password = password, user_type = usertype)
         except ValueError as e:
+            # raises error if values are empty
             message = str(e)
             return render(request, "accounts/login/login.html", {"error": message}, status=401)
 
@@ -46,13 +47,15 @@ def loginpage(request):
         except ValueError as e:
             return HttpResponse("Password does not match",status=404)
 
-        if user_id == False:
-            return render(request, "accounts/login/login.html", {"error": f"password did not match identifier {login}"}, status=401)
+        if not user_id :
+            return render(request, "accounts/login/login.html", {"error": f"password did not match identifier {user_id}"}, status=403)
+
+        request.session["user_id"] = user_id
 
         if login_request.user_type == UserType.INSTRUCTOR :
-            return redirect(f"/catalog/{user_id}/")
+            return redirect("/catalog/")
 
-        return HttpResponse(f"Login successful : {user_id}")
+        return HttpResponse(f"Login successful : {request.session.get('user_id')}")
 
 
 

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+{% comment %} templates/courses/draft_course.html {% endcomment %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draft a new course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f5fb; --surface: #ffffff; --ink: #151a33; --muted: #5d6585;
+    --line: #d5d9ea; --accent: #3a46e0; --accent-ink: #ffffff; --error: #c42b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0f1226; --surface: #181c38; --ink: #eef0ff; --muted: #a2a9cc;
+      --line: #2c3158; --accent: #8b94ff; --accent-ink: #10132b; --error: #ff7b88;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 32px 16px; background: var(--bg); color: var(--ink);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+  }
+  main {
+    width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 24px; padding: 36px 36px 32px; position: relative; overflow: hidden;
+  }
+  main::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--accent); }
+  .eyebrow { margin: 0 0 6px; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 0 0 6px; font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin: 0 0 28px; color: var(--muted); }
+
+  .thumb-row { display: flex; gap: 20px; align-items: center; margin-bottom: 28px; }
+  .thumb {
+    flex: none; width: 140px; height: 140px; aspect-ratio: 1 / 1; border-radius: 18px;
+    border: 2px dashed var(--line); background: var(--bg) center / cover no-repeat;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    color: var(--muted); cursor: pointer; font-size: .8rem; font-weight: 700; transition: border-color .15s;
+  }
+  .thumb:hover, .thumb:focus-visible { border-color: var(--accent); outline: none; color: var(--accent); }
+  .thumb.has-image { border-style: solid; border-color: var(--accent); }
+  .thumb.has-image svg, .thumb.has-image span { display: none; }
+  .thumb svg { width: 34px; height: 34px; }
+  .thumb-side { text-align: left; }
+  .thumb-side strong { display: block; }
+  .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+  .link-btn:hover { text-decoration: underline; }
+  .link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  .field { margin-bottom: 22px; text-align: left; }
+  label { display: block; margin-bottom: 8px; font-weight: 700; }
+  .opt { font-weight: 500; color: var(--muted); }
+  input[type="text"], textarea, select {
+    width: 100%; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg); color: var(--ink); font: inherit;
+  }
+  select { cursor: pointer; }
+  textarea { resize: vertical; min-height: 130px; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .hint { display: block; margin-top: 6px; font-size: .85rem; color: var(--muted); }
+  .count { text-align: right; }
+  .error { color: var(--error); font-size: .85rem; margin-top: 6px; min-height: 1.2em; }
+  .continue {
+    width: 100%; padding: 15px; border: 0; border-radius: 12px; background: var(--accent);
+    color: var(--accent-ink); font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer;
+  }
+  .continue:hover { filter: brightness(1.08); }
+  .continue:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 460px) {
+    main { padding: 30px 22px 26px; }
+    .thumb-row { flex-direction: column; text-align: center; }
+    .thumb-side { text-align: center; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">New course</p>
+  <h1>Draft a new course</h1>
+  <p class="sub">Start with the basics. You can edit everything later.</p>
+
+  <form id="draft" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <!-- Thumbnail (square) -->
+    <div class="thumb-row">
+      <div class="thumb" id="thumb" role="button" tabindex="0" aria-label="Add course thumbnail image">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="9" cy="9.5" r="1.8"/><path d="M4 17l5-5 4 4 3-3 4 4"/>
+        </svg>
+        <span>1 : 1</span>
+      </div>
+      <div class="thumb-side">
+        <strong>Course thumbnail</strong>
+        <button type="button" class="link-btn" id="thumbBtn">Add course thumbnail image</button>
+        <span class="hint">Square image, JPG, PNG or WebP, up to 5 MB.</span>
+        <input type="file" name="thumbnail" id="thumbInput" accept="image/*" class="visually-hidden" tabindex="-1">
+        <div class="error" id="thumbError" role="alert">{{ form.thumbnail.errors.0 }}</div>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="field">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" maxlength="80"
+             placeholder="e.g. Python for Absolute Beginners"
+             value="{{ form.title.value|default:'' }}">
+      <span class="hint count"><span id="titleCount">{{ form.title.value|default:''|length }}</span>/80</span>
+      <div class="error" role="alert">{{ form.title.errors.0 }}</div>
+    </div>
+
+    <!-- Description (optional) -->
+    <div class="field">
+      <label for="desc">Description <span class="opt">(optional: fill later)</span></label>
+      <textarea id="desc" name="description" maxlength="500"
+                placeholder="What will students learn, and who is this course for?">{{ form.description.value|default:'' }}</textarea>
+      <span class="hint count"><span id="descCount">{{ form.description.value|default:''|length }}</span>/500</span>
+      <div class="error" role="alert">{{ form.description.errors.0 }}</div>
+    </div>
+
+    <!-- Category path -->
+    <div class="field">
+      <label for="category">Category path</label>
+      <select id="category" name="category">
+        <option value="">Choose a category path</option>
+        {% for category in categories %}
+          {# swap category.name for your full-path field if you have one #}
+          <option value="{{ category.id }}"
+            {% if form.category.value|stringformat:"s" == category.id|stringformat:"s" %}selected{% endif %}>
+            {{ category.name }}
+          </option>
+        {% endfor %}
+      </select>
+      <div class="error" role="alert">{{ form.category.errors.0 }}</div>
+    </div>
+
+    <button type="submit" class="continue">Continue</button>
+  </form>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  /* Thumbnail preview */
+  const thumb = $("thumb"), input = $("thumbInput"), err = $("thumbError");
+  const pick = () => input.click();
+  thumb.addEventListener("click", pick);
+  $("thumbBtn").addEventListener("click", pick);
+  thumb.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+  });
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    err.textContent = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      err.textContent = "Choose an image file (JPG, PNG or WebP).";
+      input.value = ""; return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      err.textContent = "Image is larger than 5 MB. Choose a smaller one.";
+      input.value = ""; return;
+    }
+    thumb.style.backgroundImage = "url(" + URL.createObjectURL(file) + ")";
+    thumb.classList.add("has-image");
+    $("thumbBtn").textContent = "Change thumbnail";
+  });
+
+  /* Counters */
+  $("title").addEventListener("input", () => { $("titleCount").textContent = $("title").value.length; });
+  $("desc").addEventListener("input", () => { $("descCount").textContent = $("desc").value.length; });
+</script>
+</body>
+</html>

@@ -3,10 +3,10 @@ from rest_framework.authtoken.views import obtain_auth_token
 from . import views
 
 urlpatterns = [
-    path('<str:user_id>/',views.homepage,name='homepage'),
-    path('onboarding/<str:user_id>/',views.onboarding,name='onboarding'),
-    path('<str:id>/in_draft/',views.homepage,name='homepage'),
-    path('<str:id>/draft/<int:course_id>',views.homepage,name='homepage'),
-    path('<str:id>/completed/',views.homepage,name='homepage'),
-    path('<str:id>/listed/',views.homepage,name='homepage')
+    path('',views.homepage,name='homepage'),
+    path('onboarding/',views.onboarding,name='onboarding'),
+    path('draft/',views.draft_view,name='draft'),
+    path("draft/<int:course_id>/", views.draft_view,name="draft"),
+
+
 ]

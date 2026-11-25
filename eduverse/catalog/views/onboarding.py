@@ -11,8 +11,8 @@ from django.http import HttpResponseRedirect
 
 
 
-def onboarding(request,user_id):
-    user_id = user_id
+def onboarding(request):
+    user_id = request.session.get('user_id')
 
     instructor_profile = InstructorProfile()  # gateway implementation
     instructor_storage = InstructorStorage()  # storage implementation
@@ -20,13 +20,13 @@ def onboarding(request,user_id):
     # the interactor that deals with 1) getting data from accounts and 2)storing it into a model
     onboard_instructor_interactor = OnboardInstructorInteractor(storage=instructor_storage,
                                                                 gateway=instructor_profile)
-    # the rturned profile_details
+    # the returned profile_details
     profile_details = onboard_instructor_interactor.get_profile(user_id)
 
 
     if request.method == "POST":
 
-        request_onboard = RequestOnboardInstructorDTO(id = profile_details.user_id,
+        request_onboard = RequestOnboardInstructorDTO(id = user_id,
                                                       username = profile_details.username,
                                                       display_name = profile_details.name,
                                                       email = profile_details.email,
@@ -81,7 +81,7 @@ class RequestOnboardInstructorDTO:
 
         # redirect to homepage
 
-        return HttpResponseRedirect(f"/catalog/{user_id}")
+        return HttpResponseRedirect(f"/catalog/")
 
     category = []
     for c in Category.objects.filter(parent_id__isnull=True):
