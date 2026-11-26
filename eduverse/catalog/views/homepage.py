@@ -18,5 +18,5 @@ def homepage(request):
         return redirect(f"/catalog/onboarding/")
 
 
-    return HttpResponse(f"onboarding done for {user_id}")
+    return render(request, "instructor/homepage.html")
 

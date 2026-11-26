@@ -35,7 +35,7 @@ def draft_view(request,course_id = None):
         category = []
         for c in Category.objects.filter(parent_id__isnull=True):
             category.append(c)
-        return render(request, "course/draft_form.html", {
+        return render(request, "course/draft_form_L1.html", {
             "categories": category,  # objects or dicts with .id and .name
         })
 

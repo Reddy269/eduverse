@@ -1,6 +1,11 @@
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Lower
 from catalog.interactors.dtos import LessonType
+
+LEARNING_PATH_ITEM_TYPES = {
+    "VID" : "video lecture",
+    "ART" : "ARTICLE"
+}
 
 class Category(models.Model):
     id = models.AutoField(primary_key=True)
@@ -32,13 +37,32 @@ class Instructor(models.Model):
 
 class Course(models.Model):
     instructor = models.ForeignKey(Instructor, on_delete=models.PROTECT, null=True)
-    id = models.AutoField(primary_key=True)
+    id = models.CharField(primary_key=True, max_length=20)
+    title = models.CharField(max_length=100)
+    overview = models.TextField()
+    thumbnail_file = models.ImageField(null=True, blank=True)
+    preview_file = models.FileField(null=True, blank=True)
+    course_metadata = models.JSONField(null=True, blank=True)
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if not self.id:
+                self.id = f"COR-{self.created_at:%y}-{self.pk:06d}"
+                super().save(update_fields=["id"])
 
 
 class CourseCategory(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
 
+class Item(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, blank=True, null=True)
+    id = models.AutoField(primary_key=True)
+    type = models.CharField(max_length = 4,choices=LEARNING_PATH_ITEM_TYPES)
+    title = models.CharField(max_length = 100)
+    description = models.TextField()
+    file = models.FileField(null=True, blank=True)
 
 
 '''
