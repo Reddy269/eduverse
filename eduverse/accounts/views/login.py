@@ -48,7 +48,7 @@ def loginpage(request):
             return HttpResponse("Password does not match",status=404)
 
         if not user_id :
-            return render(request, "accounts/login/login.html", {"error": f"password did not match identifier {user_id}"}, status=403)
+            return render(request, "accounts/login/login.html", {"error": f"password did not match identifier "}, status=403)
 
         request.session["user_id"] = user_id
 
