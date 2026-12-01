@@ -159,6 +159,14 @@ class CourseDTO:
     thumbnail_image: Optional[UploadedFile]
     preview_content_file: Optional[UploadedFile]
 
+@dataclass
+class CourseCardDTO:
+    id: int
+    title: str
+    overview: Optional[str]
+    category: list[str]
+    thumbnail_image: Optional[UploadedFile]
+
 
 
 '''

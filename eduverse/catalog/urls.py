@@ -7,6 +7,7 @@ urlpatterns = [
     path('onboarding/',views.onboarding,name='onboarding'),
     path('draft/',views.draft_view,name='draft'),
     path("draft/<int:course_id>/", views.draft_view,name="draft"),
-
+    path("profile/", views.profile,name="profile"),
+    path("courses/", views.courses,name="courses"),
 
 ]

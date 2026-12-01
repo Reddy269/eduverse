@@ -43,6 +43,7 @@ def draft_view(request,course_id = None):
         # first call interactor that checks if sessions id matches with the instructor_id tied up with the course, if not raise invalid session
         if request.method == 'POST':
             # then deal with the rest based on the post request
+            # the post request could be either updating draft or completing the draft(status change) : 2 paths dealt with accordingly
             pass
         # return the html form which should give the instructor a bunch of options
         return HttpResponse("course drafting initiated ")

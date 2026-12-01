@@ -7,6 +7,13 @@ LEARNING_PATH_ITEM_TYPES = {
     "ART" : "ARTICLE"
 }
 
+COURSE_STATUS = {
+    "DRA": "in-draft",
+    "COM": "completed",
+    "REJ": "rejected",
+    "PUB": "published",
+}
+
 class Category(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length = 20)
@@ -43,6 +50,7 @@ class Course(models.Model):
     thumbnail_file = models.ImageField(null=True, blank=True)
     preview_file = models.FileField(null=True, blank=True)
     course_metadata = models.JSONField(null=True, blank=True)
+    status = models.CharField(max_length = 20, choices = COURSE_STATUS, default=COURSE_STATUS["DRA"])
 
     def save(self, *args, **kwargs):
         with transaction.atomic():
